@@ -1,6 +1,13 @@
 const mmss = (s) => [s / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
 
-export const initSeekbar = (audio, bar, progress, seekTip) => {
+export const initSeekbar = (audio, bar, progress, seekTip, time) => {
+  const showTime = () => {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    time.textContent = `${mmss(audio.currentTime)} / ${mmss(dur)}`;
+  };
+  showTime();
+  for (const ev of ['timeupdate', 'loadedmetadata', 'emptied']) audio.addEventListener(ev, showTime);
+
   audio.addEventListener('timeupdate', () => {
     const ratio = audio.currentTime / audio.duration;
     progress.style.width = `${Number.isFinite(ratio) ? ratio * 100 : 0}%`;

@@ -35,7 +35,7 @@ CSP allows only `'self'` plus Google Fonts, so no inline scripts/styles or other
 
 `test/server.test.js` runs real HTTP requests via raw `http.request` so un-normalized paths like `/../x` reach the server. Covers routing, traversal, malformed input, body limits, ranges. Tests rely on the sample albums in `static/mp3/`.
 
-`e2e/player.spec.js`: Playwright UI tests (album nav, play/pause, prev/next, queue vs shown, seek, no console errors). `playwright.config.js` starts `node server.js` on port 3100. WebKit skipped: Linux WebKit mp3 needs GStreamer codecs. Not run by `pnpm test`.
+`e2e/player.spec.js`: Playwright UI tests (album nav, play/pause, prev/next, queue vs shown, seek, highlight, time readout, auto-advance, keyboard shortcuts, Media Session, no console errors). `playwright.config.js` starts `node server.js` on port 3100. WebKit skipped: Linux WebKit mp3 needs GStreamer codecs. Not run by `pnpm test`.
 
 ## Sample music
 

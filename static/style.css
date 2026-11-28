@@ -179,6 +179,12 @@ body {
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
 }
 
+.song.playing,
+.album.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
 .none {
   display: none !important;
 }
@@ -190,4 +196,10 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+#time {
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--footer-fg);
 }

@@ -120,6 +120,34 @@ test('POST /update lists album files', async () => {
   assert.ok(json.files.some((f) => f.file === '01 - Variation 4.mp3'));
 });
 
+const byName = new Intl.Collator(undefined, { numeric: true }).compare;
+
+test('POST /scan lists sorted directories, skipping hidden ones', async () => {
+  const hidden = path.join(STATIC, 'mp3', '.hidden');
+  fs.mkdirSync(hidden);
+  try {
+    const { directories } = JSON.parse((await request('POST', '/scan', '')).body);
+    assert.ok(!directories.includes('.hidden'));
+    assert.deepEqual(directories, [...directories].sort(byName));
+  } finally {
+    fs.rmSync(hidden, { recursive: true, force: true });
+  }
+});
+
+test('POST /update lists only mp3 files, sorted', async () => {
+  const notes = path.join(STATIC, 'mp3', 'Goldberg Variations', 'notes.txt');
+  fs.writeFileSync(notes, 'x');
+  try {
+    const res = await request('POST', '/update', 'album=' + encodeURIComponent('Goldberg Variations'));
+    const names = JSON.parse(res.body).files.map((f) => f.file);
+    assert.ok(names.length > 0);
+    assert.ok(names.every((n) => n.endsWith('.mp3')));
+    assert.deepEqual(names, [...names].sort(byName));
+  } finally {
+    fs.rmSync(notes, { force: true });
+  }
+});
+
 test('POST /update rejects album traversal', async () => {
   const res = await request('POST', '/update', 'album=' + encodeURIComponent('../..'));
   assert.equal(res.status, 400);
