@@ -14,6 +14,8 @@ Node 18+, nothing to install.
 pnpm start                                        # node server.js → http://127.0.0.1:3000 (PORT, HOST env vars)
 pnpm test                                         # node --test (built-in runner)
 node --test --test-name-pattern="range" test/     # single test by name
+pnpm test:e2e                                     # Playwright e2e (chromium + firefox)
+pnpm exec playwright install chromium firefox     # one-time browser download for e2e
 ```
 
 ## Architecture
@@ -31,6 +33,8 @@ CSP allows only `'self'` plus Google Fonts, so no inline scripts/styles or other
 ## Tests
 
 `test/server.test.js` runs real HTTP requests via raw `http.request` so un-normalized paths like `/../x` reach the server. Covers routing, traversal, malformed input, body limits, ranges. Tests rely on the sample albums in `static/mp3/`.
+
+`e2e/player.spec.js`: Playwright UI tests (album nav, play/pause, prev/next, queue vs shown, seek, no console errors). `playwright.config.js` starts `node server.js` on port 3100. WebKit skipped: Linux WebKit mp3 needs GStreamer codecs. Not run by `pnpm test`.
 
 ## Sample music
 
