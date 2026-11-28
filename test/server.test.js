@@ -86,15 +86,16 @@ test('serves png with nosniff', async () => {
 });
 
 test('serves mp3 with content-length', async () => {
-  const file = path.join(STATIC, 'mp3', 'album', 'test.mp3');
-  const res = await request('GET', '/mp3/album/test.mp3');
+  const file = path.join(STATIC, 'mp3', 'Orchestral Suite No 2', '01 - Badinerie.mp3');
+  const res = await request('GET', '/mp3/Orchestral%20Suite%20No%202/01%20-%20Badinerie.mp3');
   assert.equal(res.status, 200);
   assert.equal(res.headers['content-type'], 'audio/mpeg');
+  assert.ok(fs.statSync(file).size > 0);
   assert.equal(Number(res.headers['content-length']), fs.statSync(file).size);
 });
 
 test('serves mp3 with spaces in path', async () => {
-  const res = await request('GET', '/mp3/goofy%20album/bar.mp3');
+  const res = await request('GET', '/mp3/Chopin%20Waltzes/02%20-%20Waltz%20Op.%2034%20No.%203.mp3');
   assert.equal(res.status, 200);
 });
 
@@ -107,16 +108,16 @@ test('POST /scan lists albums and first album files', async () => {
   const res = await request('POST', '/scan', '');
   assert.equal(res.status, 200);
   const json = JSON.parse(res.body);
-  assert.ok(json.directories.includes('album'));
+  assert.ok(json.directories.includes('Goldberg Variations'));
   assert.ok(Array.isArray(json.files));
   assert.equal(res.headers['content-type'], 'application/json');
 });
 
 test('POST /update lists album files', async () => {
-  const res = await request('POST', '/update', 'album=album');
+  const res = await request('POST', '/update', 'album=' + encodeURIComponent('Goldberg Variations'));
   assert.equal(res.status, 200);
   const json = JSON.parse(res.body);
-  assert.ok(json.files.some((f) => f.file === 'test.mp3'));
+  assert.ok(json.files.some((f) => f.file === '01 - Variation 4.mp3'));
 });
 
 test('POST /update rejects album traversal', async () => {
