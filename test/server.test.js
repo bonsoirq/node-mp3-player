@@ -1,0 +1,128 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createApp, safePath } = require('../server.js');
+
+const ROOT = path.join(__dirname, '..');
+const STATIC = path.join(ROOT, 'static');
+
+let app;
+let port;
+
+before(async () => {
+  app = createApp();
+  await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve));
+  port = app.address().port;
+});
+
+after(() => app.close());
+
+// Raw http.request so paths like `/../x` reach the server un-normalized.
+// The timeout turns a hung request into a test failure.
+const request = (method, reqPath, body) =>
+  new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: '127.0.0.1', port, method, path: reqPath, timeout: 1000 },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () =>
+          resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) })
+        );
+        res.on('error', reject);
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error(`timeout: ${method} ${reqPath}`)));
+    req.on('error', reject);
+    if (body !== undefined) {
+      req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
+      req.write(body);
+    }
+    req.end();
+  });
+
+test('safePath resolves paths inside base', () => {
+  assert.equal(safePath(STATIC, '/img/play.png'), path.join(STATIC, 'img', 'play.png'));
+});
+
+test('safePath rejects paths escaping base', () => {
+  assert.equal(safePath(STATIC, '/../server.js'), null);
+  assert.equal(safePath(STATIC, '/img/../../server.js'), null);
+  assert.equal(safePath(STATIC, '/'), null);
+});
+
+test('GET / serves index.html', async () => {
+  const res = await request('GET', '/');
+  assert.equal(res.status, 200);
+  assert.match(res.headers['content-type'], /text\/html/);
+});
+
+test('path traversal does not leak files outside static/', async () => {
+  const res = await request('GET', '/../server.js');
+  assert.ok([403, 404].includes(res.status), `status ${res.status}`);
+  assert.doesNotMatch(res.body.toString(), /createServer/);
+});
+
+test('malformed URL returns 400 and server survives', async () => {
+  const res = await request('GET', '/%E0%A4%A');
+  assert.equal(res.status, 400);
+  assert.equal((await request('GET', '/')).status, 200);
+});
+
+test('missing static file returns 404 and server survives', async () => {
+  const res = await request('GET', '/img/nope.png');
+  assert.equal(res.status, 404);
+  assert.equal((await request('GET', '/')).status, 200);
+});
+
+test('serves png with nosniff', async () => {
+  const res = await request('GET', '/img/play.png');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['content-type'], 'image/png');
+  assert.equal(res.headers['x-content-type-options'], 'nosniff');
+});
+
+test('serves mp3 with content-length', async () => {
+  const file = path.join(STATIC, 'mp3', 'album', 'test.mp3');
+  const res = await request('GET', '/mp3/album/test.mp3');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['content-type'], 'audio/mpeg');
+  assert.equal(Number(res.headers['content-length']), fs.statSync(file).size);
+});
+
+test('serves mp3 with spaces in path', async () => {
+  const res = await request('GET', '/mp3/goofy%20album/bar.mp3');
+  assert.equal(res.status, 200);
+});
+
+test('unknown route returns 404', async () => {
+  const res = await request('GET', '/unknown');
+  assert.equal(res.status, 404);
+});
+
+test('POST /scan lists albums and first album files', async () => {
+  const res = await request('POST', '/scan', '');
+  assert.equal(res.status, 200);
+  const json = JSON.parse(res.body);
+  assert.ok(json.directories.includes('album'));
+  assert.ok(Array.isArray(json.files));
+});
+
+test('POST /update lists album files', async () => {
+  const res = await request('POST', '/update', 'album=album');
+  assert.equal(res.status, 200);
+  const json = JSON.parse(res.body);
+  assert.ok(json.files.some((f) => f.file === 'test.mp3'));
+});
+
+test('POST /update rejects album traversal', async () => {
+  const res = await request('POST', '/update', 'album=' + encodeURIComponent('../..'));
+  assert.equal(res.status, 400);
+});
+
+test('POST /update rejects oversized body', async () => {
+  const res = await request('POST', '/update', 'album=' + 'a'.repeat(2048));
+  assert.equal(res.status, 413);
+});
