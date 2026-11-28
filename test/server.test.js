@@ -21,10 +21,10 @@ after(() => app.close());
 
 // Raw http.request so paths like `/../x` reach the server un-normalized.
 // The timeout turns a hung request into a test failure.
-const request = (method, reqPath, body) =>
+const request = (method, reqPath, body, headers = {}) =>
   new Promise((resolve, reject) => {
     const req = http.request(
-      { host: '127.0.0.1', port, method, path: reqPath, timeout: 1000 },
+      { host: '127.0.0.1', port, method, path: reqPath, headers, agent: false, timeout: 1000 },
       (res) => {
         const chunks = [];
         res.on('data', (c) => chunks.push(c));
@@ -57,6 +57,7 @@ test('GET / serves index.html', async () => {
   const res = await request('GET', '/');
   assert.equal(res.status, 200);
   assert.match(res.headers['content-type'], /text\/html/);
+  assert.match(res.headers['content-security-policy'], /default-src 'self'/);
 });
 
 test('path traversal does not leak files outside static/', async () => {
@@ -108,6 +109,7 @@ test('POST /scan lists albums and first album files', async () => {
   const json = JSON.parse(res.body);
   assert.ok(json.directories.includes('album'));
   assert.ok(Array.isArray(json.files));
+  assert.equal(res.headers['content-type'], 'application/json');
 });
 
 test('POST /update lists album files', async () => {
@@ -125,4 +127,20 @@ test('POST /update rejects album traversal', async () => {
 test('POST /update rejects oversized body', async () => {
   const res = await request('POST', '/update', 'album=' + 'a'.repeat(2048));
   assert.equal(res.status, 413);
+});
+
+test('serves byte ranges', async () => {
+  const size = fs.statSync(path.join(STATIC, 'img', 'play.png')).size;
+  const res = await request('GET', '/img/play.png', undefined, { Range: 'bytes=1-4' });
+  assert.equal(res.status, 206);
+  assert.equal(res.headers['content-range'], `bytes 1-4/${size}`);
+  assert.equal(res.body.length, 4);
+  const tail = await request('GET', '/img/play.png', undefined, { Range: 'bytes=-3' });
+  assert.equal(tail.status, 206);
+  assert.equal(tail.body.length, 3);
+});
+
+test('unsatisfiable range returns 416', async () => {
+  const res = await request('GET', '/img/play.png', undefined, { Range: 'bytes=99999999-' });
+  assert.equal(res.status, 416);
 });
