@@ -1,16 +1,15 @@
+import { initSeekbar } from './seekbar.js';
+
 const $ = (selector) => document.querySelector(selector);
 
 const audio = $('#audio');
 const nav = $('#navigation');
 const content = $('#content');
-const bar = $('#playtime_bg');
-const progress = $('#playtime');
 const playBtn = $('#a_play');
 const pauseBtn = $('#a_pause');
 const nowPlaying = $('#now-playing');
 const prevBtn = $('#a_prev');
 const nextBtn = $('#a_next');
-const seekTip = $('#seek-tip');
 
 let shown = { album: null, songs: [] };
 let queue = shown;
@@ -57,8 +56,6 @@ const updateSkip = () => {
   }
 };
 
-const mmss = (s) => [s / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
-
 content.addEventListener('click', (e) => {
   const song = e.target.closest('.song');
   if (!song) return;
@@ -88,35 +85,8 @@ const setPlaying = (playing) => {
 };
 audio.addEventListener('play', () => setPlaying(true));
 audio.addEventListener('pause', () => setPlaying(false));
-audio.addEventListener('timeupdate', () => {
-  const ratio = audio.currentTime / audio.duration;
-  progress.style.width = `${Number.isFinite(ratio) ? ratio * 100 : 0}%`;
-  if (progress.classList.contains('no-anim')) {
-    progress.offsetWidth; // commit snap before re-enabling transition
-    progress.classList.remove('no-anim');
-  }
-});
-const snap = () => progress.classList.add('no-anim');
-audio.addEventListener('seeking', snap);
-audio.addEventListener('emptied', snap);
 
-const offsetAt = (e) => {
-  const rect = bar.getBoundingClientRect();
-  return Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
-};
-const timeAt = (e) => (offsetAt(e) / bar.clientWidth) * audio.duration;
-
-bar.addEventListener('pointerdown', (e) => {
-  if (Number.isFinite(audio.duration)) audio.currentTime = timeAt(e);
-});
-bar.addEventListener('pointermove', (e) => {
-  const ok = Number.isFinite(audio.duration);
-  seekTip.classList.toggle('none', !ok);
-  if (!ok) return;
-  seekTip.textContent = mmss(timeAt(e));
-  seekTip.style.left = `${offsetAt(e)}px`;
-});
-bar.addEventListener('pointerleave', () => seekTip.classList.add('none'));
+initSeekbar(audio, $('#playtime_bg'), $('#playtime'), $('#seek-tip'));
 
 post('scan')
   .then(({ directories, files }) => {
