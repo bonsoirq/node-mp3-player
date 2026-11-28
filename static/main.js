@@ -7,6 +7,7 @@ const bar = $('#playtime_bg');
 const progress = $('#playtime');
 const playBtn = $('#a_play');
 const pauseBtn = $('#a_pause');
+const nowPlaying = $('#now-playing');
 
 let shown = { album: null, songs: [] };
 let queue = shown;
@@ -25,10 +26,12 @@ const div = (className, text) => {
   return el;
 };
 
+const stripExt = (file) => file.replace(/\.[^.]+$/, '');
+
 const showAlbum = (album, files) => {
   shown = { album, songs: files.map((f) => f.file) };
   content.replaceChildren(...shown.songs.map((file, i) => {
-    const el = div('song', file.replace(/\.[^.]+$/, ''));
+    const el = div('song', stripExt(file));
     el.dataset.index = i;
     return el;
   }));
@@ -38,6 +41,7 @@ const play = (i) => {
   if (i < 0 || i >= queue.songs.length) return;
   current = i;
   audio.src = ['mp3', queue.album, queue.songs[i]].map(encodeURIComponent).join('/');
+  nowPlaying.textContent = `${queue.album} — ${stripExt(queue.songs[i])}`;
   audio.play().catch(console.error);
 };
 

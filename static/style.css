@@ -119,3 +119,12 @@ body {
 .none {
   display: none !important;
 }
+
+#now-playing {
+  max-width: calc(100% - 32px);
+  font-size: .875rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
