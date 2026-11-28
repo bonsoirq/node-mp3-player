@@ -1,5 +1,5 @@
 :root {
-  --header-h: 256px;
+  --header-h: 64px;
   --nav-w: 256px;
   --footer-h: 128px;
   /* Material 3 roles, seed #8bc34a */
@@ -18,6 +18,7 @@
   --footer-bg: var(--md-on-primary-container);
   --footer-fg: var(--md-primary-container);
   --header-bg: var(--md-primary);
+  --header-fg: var(--md-on-primary);
   --fab-bg: var(--md-primary-container);
   --fab-fg: var(--md-on-primary-container);
 }
@@ -38,6 +39,7 @@
     --footer-bg: var(--md-primary-container);
     --footer-fg: var(--md-on-primary-container);
     --header-bg: var(--md-primary-container);
+    --header-fg: var(--md-on-primary-container);
     --fab-bg: var(--md-primary);
     --fab-fg: var(--md-on-primary);
   }
@@ -65,8 +67,27 @@ body {
 #header {
   grid-area: header;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: 16px;
   background: var(--header-bg);
+  color: var(--header-fg);
   box-shadow: 0 0 3px rgba(0, 0, 0, .53);
+}
+
+/* M3 title-large */
+#header h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+#visualiser {
+  width: min(320px, 50%);
+  height: 40px;
 }
 
 #navigation {

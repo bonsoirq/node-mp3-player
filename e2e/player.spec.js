@@ -190,3 +190,20 @@ test('media session: metadata and action handlers', async ({ page }) => {
   await act('previoustrack');
   await expect(page.locator('#now-playing')).toHaveText('Chopin Waltzes — 01 - Waltz in A minor, B 150');
 });
+
+test('header shows app title as M3 small top app bar', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('PlayerJS');
+  expect((await page.locator('#header').boundingBox()).height).toBe(64);
+});
+
+test('visualiser draws while playing and clears on pause', async ({ page }) => {
+  const painted = () => page.evaluate(() => {
+    const c = document.querySelector('#visualiser');
+    if (!c.width || !c.height) return false;
+    return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v);
+  });
+  await page.locator('.song').first().click();
+  await expect.poll(painted).toBe(true);
+  await page.locator('#a_pause').click();
+  await expect.poll(painted).toBe(false);
+});

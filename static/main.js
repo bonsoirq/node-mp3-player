@@ -1,4 +1,5 @@
 import { initSeekbar } from './seekbar.js';
+import { initVisualiser } from './visualiser.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -131,6 +132,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 initSeekbar(audio, $('#playtime_bg'), $('#playtime'), $('#seek-tip'), $('#time'));
+initVisualiser(audio, $('#visualiser'));
 
 post('scan')
   .then(({ directories, files }) => {
