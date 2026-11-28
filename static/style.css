@@ -1,6 +1,6 @@
 :root {
   --header-h: 256px;
-  --nav-w: 192px;
+  --nav-w: 256px;
   --footer-h: 128px;
   /* Material 3 roles, seed #8bc34a */
   --md-primary: #4c662b;
@@ -15,10 +15,11 @@
   --md-on-surface: #1a1c16;
   --md-on-surface-variant: #44483d;
   --md-outline-variant: #c5c8ba;
-  /* white PNG icons need a dark footer in both schemes */
   --footer-bg: var(--md-on-primary-container);
   --footer-fg: var(--md-primary-container);
   --header-bg: var(--md-primary);
+  --fab-bg: var(--md-primary-container);
+  --fab-fg: var(--md-on-primary-container);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +38,8 @@
     --footer-bg: var(--md-primary-container);
     --footer-fg: var(--md-on-primary-container);
     --header-bg: var(--md-primary-container);
+    --fab-bg: var(--md-primary);
+    --fab-fg: var(--md-on-primary);
   }
 }
 
@@ -126,17 +129,62 @@ body {
   left: 50%;
 }
 
+#music-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px 4px;
+}
+
+/* M3 standard icon button; .filled = filled icon button */
+#music-buttons button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+  color: var(--footer-fg);
+  cursor: pointer;
+}
+
+#music-buttons button.filled {
+  width: 48px;
+  height: 48px;
+  margin-inline: 8px;
+  background: var(--fab-bg);
+  color: var(--fab-fg);
+}
+
+#music-buttons svg {
+  fill: currentColor;
+}
+
+/* state layer; ::after is the tooltip */
+#music-buttons button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#music-buttons button:enabled:hover::before {
+  opacity: .08;
+}
+
+#music-buttons button:enabled:active::before {
+  opacity: .12;
+}
+
 #music-buttons button:disabled {
   opacity: .38;
   cursor: default;
-}
-
-#music-buttons button {
-  position: relative;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
 }
 
 #music-buttons button:focus-visible {
@@ -144,21 +192,21 @@ body {
   outline-offset: 2px;
 }
 
-#music-buttons img {
-  display: block;
-}
-
 .nav_section {
-  min-height: calc(2vh + 10px);
-  padding: 10px 0 0 20px;
+  display: flex;
+  align-items: center;
+  min-height: calc(2vh + 20px);
+  padding-left: 20px;
   font-weight: bolder;
   font-variant: small-caps;
   color: var(--md-on-surface-variant);
 }
 
 .nav_elt {
-  min-height: calc(3vh + 10px);
-  padding: 10px 0 0 20px;
+  display: flex;
+  align-items: center;
+  min-height: calc(3vh + 20px);
+  padding-left: 20px;
   color: var(--md-on-surface);
   border-bottom: 1px solid var(--md-outline-variant);
   user-select: none;
@@ -167,8 +215,9 @@ body {
 
 .song {
   height: 5vh;
+  display: flex;
+  align-items: center;
   padding-left: 2%;
-  line-height: 3;
   border-bottom: 1px solid var(--md-outline-variant);
   user-select: none;
   cursor: pointer;

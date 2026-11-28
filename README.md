@@ -50,7 +50,7 @@ static/mp3/
 ## How it works
 
 - **`server.js`** is a plain `http` server.
-  - `GET` serves files from `static/`, limited to html, js, css, png and mp3, with range support for audio.
+  - `GET` serves files from `static/`, limited to html, js, css and mp3, with range support for audio.
   - `POST /scan` returns the album list plus the first album's tracks.
   - `POST /update` with body `album=<name>` returns that album's tracks.
 - **`static/main.js`** fetches the lists and plays tracks through an `<audio>` element. It has play/pause, previous/next and a seek bar.

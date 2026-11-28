@@ -27,7 +27,7 @@ pnpm exec playwright install chromium firefox     # one-time browser download fo
 - `lib/albums.js`: album = direct child dir of `static/mp3/`. `/scan` returns album list + first album's files; `/update` takes form body `album=<name>`. Responses are JSON.
 - `static/main.js`: vanilla ES module, no jQuery. POSTs form-encoded bodies, plays via one `<audio>` element. Keeps `shown` (album being viewed) separate from `queue` (album being played).
 - `static/seekbar.js`: progress bar fill (snaps on seek/track change) and click-to-seek with time tooltip. `initSeekbar()` called from `main.js`.
-- `static/style.css`: Material 3 green-seed palette as `--md-*` tokens on `:root`, overridden in `prefers-color-scheme: dark`. Footer stays dark in both schemes because the control icons are white PNGs.
+- `static/style.css`: Material 3 green-seed palette as `--md-*` tokens on `:root`, overridden in `prefers-color-scheme: dark`. Control icons are inline SVG using `currentColor`.
 
 CSP allows only `'self'` plus Google Fonts, so no inline scripts/styles or other CDNs.
 

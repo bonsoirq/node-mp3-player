@@ -44,7 +44,7 @@ const request = (method, reqPath, body, headers = {}) =>
   });
 
 test('safePath resolves paths inside base', () => {
-  assert.equal(safePath(STATIC, '/img/play.png'), path.join(STATIC, 'img', 'play.png'));
+  assert.equal(safePath(STATIC, '/style.css'), path.join(STATIC, 'style.css'));
 });
 
 test('safePath rejects paths escaping base', () => {
@@ -73,15 +73,15 @@ test('malformed URL returns 400 and server survives', async () => {
 });
 
 test('missing static file returns 404 and server survives', async () => {
-  const res = await request('GET', '/img/nope.png');
+  const res = await request('GET', '/nope.css');
   assert.equal(res.status, 404);
   assert.equal((await request('GET', '/')).status, 200);
 });
 
-test('serves png with nosniff', async () => {
-  const res = await request('GET', '/img/play.png');
+test('serves css with nosniff', async () => {
+  const res = await request('GET', '/style.css');
   assert.equal(res.status, 200);
-  assert.equal(res.headers['content-type'], 'image/png');
+  assert.equal(res.headers['content-type'], 'text/css');
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
 });
 
@@ -159,17 +159,17 @@ test('POST /update rejects oversized body', async () => {
 });
 
 test('serves byte ranges', async () => {
-  const size = fs.statSync(path.join(STATIC, 'img', 'play.png')).size;
-  const res = await request('GET', '/img/play.png', undefined, { Range: 'bytes=1-4' });
+  const size = fs.statSync(path.join(STATIC, 'style.css')).size;
+  const res = await request('GET', '/style.css', undefined, { Range: 'bytes=1-4' });
   assert.equal(res.status, 206);
   assert.equal(res.headers['content-range'], `bytes 1-4/${size}`);
   assert.equal(res.body.length, 4);
-  const tail = await request('GET', '/img/play.png', undefined, { Range: 'bytes=-3' });
+  const tail = await request('GET', '/style.css', undefined, { Range: 'bytes=-3' });
   assert.equal(tail.status, 206);
   assert.equal(tail.body.length, 3);
 });
 
 test('unsatisfiable range returns 416', async () => {
-  const res = await request('GET', '/img/play.png', undefined, { Range: 'bytes=99999999-' });
+  const res = await request('GET', '/style.css', undefined, { Range: 'bytes=99999999-' });
   assert.equal(res.status, 416);
 });
