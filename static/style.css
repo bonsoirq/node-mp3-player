@@ -17,6 +17,7 @@
   --md-outline-variant: #c5c8ba;
   /* white PNG icons need a dark footer in both schemes */
   --footer-bg: var(--md-on-primary-container);
+  --footer-fg: var(--md-primary-container);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,6 +34,7 @@
     --md-on-surface-variant: #c5c8ba;
     --md-outline-variant: #44483d;
     --footer-bg: var(--md-primary-container);
+    --footer-fg: var(--md-on-primary-container);
   }
 }
 
@@ -94,6 +96,11 @@ body {
   height: 16px;
   width: 0;
   background: var(--md-tertiary);
+  transition: width 0.25s linear;
+}
+
+#playtime.no-anim {
+  transition: none;
 }
 
 #music-buttons button {
@@ -150,7 +157,7 @@ body {
 #now-playing {
   max-width: calc(100% - 32px);
   font-size: .875rem;
-  color: var(--text);
+  color: var(--footer-fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
