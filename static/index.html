@@ -23,12 +23,13 @@
   <footer id="footer">
     <div id="playtime_bg" role="progressbar" aria-label="Seek">
       <div id="playtime"></div>
+      <div id="seek-tip" class="none"></div>
     </div>
     <div id="music-buttons" role="group" aria-label="Playback">
-      <button type="button" id="a_prev" aria-label="Previous"><img src="img/skip-previous.png" alt=""></button>
-      <button type="button" id="a_play" aria-label="Play"><img src="img/play.png" alt=""></button>
-      <button type="button" id="a_pause" class="none" aria-label="Pause"><img src="img/pause.png" alt=""></button>
-      <button type="button" id="a_next" aria-label="Next"><img src="img/skip-next.png" alt=""></button>
+      <button type="button" id="a_prev" aria-label="Previous" disabled><img src="img/skip-previous.png" alt=""></button>
+      <button type="button" id="a_play" aria-label="Play" data-tip="Play"><img src="img/play.png" alt=""></button>
+      <button type="button" id="a_pause" class="none" aria-label="Pause" data-tip="Pause"><img src="img/pause.png" alt=""></button>
+      <button type="button" id="a_next" aria-label="Next" disabled><img src="img/skip-next.png" alt=""></button>
     </div>
     <div id="now-playing" aria-live="polite"></div>
   </footer>

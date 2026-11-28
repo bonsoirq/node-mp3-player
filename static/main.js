@@ -8,6 +8,9 @@ const progress = $('#playtime');
 const playBtn = $('#a_play');
 const pauseBtn = $('#a_pause');
 const nowPlaying = $('#now-playing');
+const prevBtn = $('#a_prev');
+const nextBtn = $('#a_next');
+const seekTip = $('#seek-tip');
 
 let shown = { album: null, songs: [] };
 let queue = shown;
@@ -43,7 +46,18 @@ const play = (i) => {
   audio.src = ['mp3', queue.album, queue.songs[i]].map(encodeURIComponent).join('/');
   nowPlaying.textContent = `${queue.album} — ${stripExt(queue.songs[i])}`;
   audio.play().catch(console.error);
+  updateSkip();
 };
+
+const updateSkip = () => {
+  for (const [btn, label, i] of [[prevBtn, 'Previous', current - 1], [nextBtn, 'Next', current + 1]]) {
+    const song = queue.songs[i];
+    btn.disabled = !song;
+    btn.dataset.tip = song ? `${label}: ${stripExt(song)}` : '';
+  }
+};
+
+const mmss = (s) => [s / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
 
 content.addEventListener('click', (e) => {
   const song = e.target.closest('.song');
@@ -62,10 +76,11 @@ nav.addEventListener('click', (e) => {
 
 playBtn.addEventListener('click', () => {
   if (audio.src) audio.play().catch(console.error);
+  else play(0);
 });
 pauseBtn.addEventListener('click', () => audio.pause());
-$('#a_prev').addEventListener('click', () => play(current - 1));
-$('#a_next').addEventListener('click', () => play(current + 1));
+prevBtn.addEventListener('click', () => play(current - 1));
+nextBtn.addEventListener('click', () => play(current + 1));
 
 const setPlaying = (playing) => {
   playBtn.classList.toggle('none', playing);
@@ -85,15 +100,30 @@ const snap = () => progress.classList.add('no-anim');
 audio.addEventListener('seeking', snap);
 audio.addEventListener('emptied', snap);
 
-bar.addEventListener('pointerdown', (e) => {
-  if (!Number.isFinite(audio.duration)) return;
+const offsetAt = (e) => {
   const rect = bar.getBoundingClientRect();
-  audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+  return Math.min(Math.max(e.clientX - rect.left, 0), rect.width);
+};
+const timeAt = (e) => (offsetAt(e) / bar.clientWidth) * audio.duration;
+
+bar.addEventListener('pointerdown', (e) => {
+  if (Number.isFinite(audio.duration)) audio.currentTime = timeAt(e);
 });
+bar.addEventListener('pointermove', (e) => {
+  const ok = Number.isFinite(audio.duration);
+  seekTip.classList.toggle('none', !ok);
+  if (!ok) return;
+  seekTip.textContent = mmss(timeAt(e));
+  seekTip.style.left = `${offsetAt(e)}px`;
+});
+bar.addEventListener('pointerleave', () => seekTip.classList.add('none'));
 
 post('scan')
   .then(({ directories, files }) => {
     nav.append(...directories.map((d) => div('nav_elt album', d)));
-    if (directories.length) showAlbum(directories[0], files);
+    if (directories.length) {
+      showAlbum(directories[0], files);
+      queue = shown;
+    }
   })
   .catch(console.error);
