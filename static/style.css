@@ -67,6 +67,11 @@ body {
   height: 16px;
   width: 0;
   background: var(--amber-light);
+  transition: width 0.25s linear;
+}
+
+#playtime.no-anim {
+  transition: none;
 }
 
 #music-buttons button {

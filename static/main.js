@@ -72,7 +72,14 @@ audio.addEventListener('pause', () => setPlaying(false));
 audio.addEventListener('timeupdate', () => {
   const ratio = audio.currentTime / audio.duration;
   progress.style.width = `${Number.isFinite(ratio) ? ratio * 100 : 0}%`;
+  if (progress.classList.contains('no-anim')) {
+    progress.offsetWidth; // commit snap before re-enabling transition
+    progress.classList.remove('no-anim');
+  }
 });
+const snap = () => progress.classList.add('no-anim');
+audio.addEventListener('seeking', snap);
+audio.addEventListener('emptied', snap);
 
 bar.addEventListener('pointerdown', (e) => {
   if (!Number.isFinite(audio.duration)) return;
