@@ -2,34 +2,35 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PlayerJS</title>
-  <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="main.js"></script>
 </head>
 
 <body>
-  <div id="header">
+  <header id="header">
     <audio id="audio"></audio>
-  </div>
-  <div id="navigation" class="inline-block">
+  </header>
+  <nav id="navigation" aria-label="Albums">
     <div class="nav_section">ALBUMS</div>
-  </div>
-  <div id="content" class="inline-block"></div>
-  <div id="footer" class="inline-block">
-    <div id="playtime_bg">
+  </nav>
+  <main id="content"></main>
+  <footer id="footer">
+    <div id="playtime_bg" role="progressbar" aria-label="Seek">
       <div id="playtime"></div>
     </div>
-    <span id="music-buttons">
-      <img id="a_prev" src="img/skip-previous.png" />
-      <img id="a_play" src="img/play.png" />
-      <img id="a_pause" class="none" src="img/pause.png" />
-      <img id="a_next" src="img/skip-next.png" />
-    </span>
-
-  </div>
+    <div id="music-buttons" role="group" aria-label="Playback">
+      <button type="button" id="a_prev" aria-label="Previous"><img src="img/skip-previous.png" alt=""></button>
+      <button type="button" id="a_play" aria-label="Play"><img src="img/play.png" alt=""></button>
+      <button type="button" id="a_pause" class="none" aria-label="Pause"><img src="img/pause.png" alt=""></button>
+      <button type="button" id="a_next" aria-label="Next"><img src="img/skip-next.png" alt=""></button>
+    </div>
+  </footer>
 </body>
 
 </html>

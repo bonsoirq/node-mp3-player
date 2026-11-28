@@ -1,102 +1,121 @@
-﻿ html,
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Roboto', sans-serif;
-    }
+:root {
+  --header-h: 256px;
+  --nav-w: 192px;
+  --footer-h: 128px;
+  --green: #8bc34a;
+  --green-dark: #689f38;
+  --amber: #ffab00;
+  --amber-light: #ffe57f;
+  --text: rgba(0, 0, 0, .87);
+  --text-2: rgba(0, 0, 0, .54);
+  --divider: rgba(0, 0, 0, .12);
+}
 
-    #playtime {
-      height: 16px;
-      width: 0;
-      /*background: #ffc400;*/
-      background: #FFE57F;
-    }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
-    #playtime_bg {
-      width: 100%;
-      background: #FFAB00;
-      cursor: pointer;
-    }
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: var(--header-h) 1fr var(--footer-h);
+  grid-template-columns: var(--nav-w) 1fr;
+  grid-template-areas:
+    "header header"
+    "nav    main"
+    "nav    footer";
+  font-family: 'Roboto', sans-serif;
+}
 
-    img {
-      cursor: pointer;
-    }
+#header {
+  grid-area: header;
+  z-index: 1;
+  background: var(--green);
+  box-shadow: 0 0 3px rgba(0, 0, 0, .53);
+}
 
-    .song {
-      height: 5vh;
-      width: 98%;
-      border-bottom: 1px solid rgba(0, 0, 0, .12);
-      line-height: 3.0;
-      padding-left: 2%;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      cursor: pointer;
-    }
+#navigation {
+  grid-area: nav;
+  min-height: 0;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, .03);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, .53);
+}
 
-    .nav_elt {
-      width: 90%;
-      height: 3vh;
-      padding-top: 5%;
-      padding-left: 10%;
-      /*color: white;*/
-      color: rgba(0, 0, 0, .87);
-      /*text-align: center;*/
-      border-bottom: 1px solid rgba(0, 0, 0, .12);
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      cursor: pointer;
-    }
+#content {
+  grid-area: main;
+  min-height: 0;
+  overflow-y: auto;
+}
 
-    .nav_section {
-      width: 100%;
-      height: 2vh;
-      font-weight: bolder;
-      font-variant: small-caps;
-      padding-left: 10%;
-      padding-top: 5%;
-      color: rgba(0, 0, 0, .54);
-    }
+#footer {
+  grid-area: footer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--green-dark);
+}
 
-    #header {
-      width: 100%;
-      height: 256px;
-      background: #8bc34a;
-      box-shadow: 0 0 3px rgba(0, 0, 0, .53);
-    }
+#playtime_bg {
+  align-self: stretch;
+  background: var(--amber);
+  cursor: pointer;
+}
 
-    #navigation {
-      width: 192px;
-      height: calc(100vh - 256px);
-      background: rgba(0, 0, 0, .03);
-      box-shadow: 0 3px 3px rgba(0, 0, 0, .53);
-      float: left;
-    }
+#playtime {
+  height: 16px;
+  width: 0;
+  background: var(--amber-light);
+}
 
-    #content {
-      float: right;
-      width: calc(100% - 192px);
-      height: calc(100vh - 256px - 128px);
-      overflow-y: scroll;
-    }
+#music-buttons button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
 
-    #footer {
-      /*background: #ffc400;*/
-      background: #689f38;
-      height: 128px;
-      width: calc(100% - 192px);
-      float: right;
-      clear: right;
-      text-align: center;
-    }
+#music-buttons button:focus-visible {
+  outline: 2px solid var(--amber-light);
+  outline-offset: 2px;
+}
 
-    .inline-block {
-      display: inline-block;
-    }
+#music-buttons img {
+  display: block;
+}
 
-    .none {
-      display: none;
-    }
+.nav_section {
+  min-height: calc(2vh + 10px);
+  padding: 10px 0 0 20px;
+  font-weight: bolder;
+  font-variant: small-caps;
+  color: var(--text-2);
+}
+
+.nav_elt {
+  min-height: calc(3vh + 10px);
+  padding: 10px 0 0 20px;
+  color: var(--text);
+  border-bottom: 1px solid var(--divider);
+  user-select: none;
+  cursor: pointer;
+}
+
+.song {
+  height: 5vh;
+  padding-left: 2%;
+  line-height: 3;
+  border-bottom: 1px solid var(--divider);
+  user-select: none;
+  cursor: pointer;
+}
+
+.song:hover,
+.nav_elt:hover {
+  background: rgba(0, 0, 0, .04);
+}
+
+.none {
+  display: none !important;
+}
